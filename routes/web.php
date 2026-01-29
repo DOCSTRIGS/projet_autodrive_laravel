@@ -83,6 +83,9 @@ Route::post('/contact', [ContactController::class, 'send'])->name('contact.send'
 Route::view('/faq', 'pages.faq')->name('faq');
 
 Route::middleware('auth')->group(function () {
+    // Dashboard personnel des réservations pour le client connecté
+    Route::get('/mes-reservations', [ReservationController::class, 'myReservations'])
+        ->name('reservations.my');
     Route::get('/reservations/{reservation}/payment', [PaymentController::class, 'create'])
         ->name('reservations.payment.create');
     Route::post('/reservations/{reservation}/payment', [PaymentController::class, 'store'])

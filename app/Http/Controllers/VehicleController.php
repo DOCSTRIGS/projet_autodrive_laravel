@@ -19,11 +19,13 @@ class VehicleController extends Controller
         }
 
         if ($request->filled('price_min')) {
-            $query->where('price_per_day', '>=', $request->input('price_min'));
+            $priceMinEur = \App\Support\Currency::xofToEur($request->input('price_min'));
+            $query->where('price_per_day', '>=', $priceMinEur);
         }
 
         if ($request->filled('price_max')) {
-            $query->where('price_per_day', '<=', $request->input('price_max'));
+            $priceMaxEur = \App\Support\Currency::xofToEur($request->input('price_max'));
+            $query->where('price_per_day', '<=', $priceMaxEur);
         }
 
         if ($request->filled('transmission')) {
@@ -34,7 +36,8 @@ class VehicleController extends Controller
             $query->where('available', true);
         }
 
-        $vehicles = $query->orderBy('created_at', 'desc')->get();
+        // Paginate to avoid loading all vehicles at once
+        $vehicles = $query->orderBy('created_at', 'desc')->paginate(12)->withQueryString();
 
         $vehiclesByType = [];
         foreach ($types as $t) {
@@ -56,7 +59,8 @@ class VehicleController extends Controller
     {
         $types = ['Luxe', 'Economique', 'SUV', 'Utilitaire'];
 
-        $vehicles = Vehicle::where('type', $type)->get();
+        // Paginate by type to avoid heavy full result sets
+        $vehicles = Vehicle::where('type', $type)->orderBy('created_at', 'desc')->paginate(12);
 
         $favoriteIds = [];
         if (Auth::check()) {
