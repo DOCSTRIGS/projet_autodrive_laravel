@@ -8,7 +8,7 @@
         <h5 class="mb-0">Paiement de la réservation #{{ $reservation->id }}</h5>
     </div>
     <div class="card-body">
-        <p>Montant à payer : <strong>{{ $reservation->total_price ?? '—' }} €</strong></p>
+        <p>Montant à payer : <strong>{{ isset($reservation->total_price) ? number_format(\App\Support\Currency::eurToXof($reservation->total_price), 0, ',', ' ') . ' XOF' : '—' }}</strong></p>
 
         <form method="POST" action="{{ route('reservations.payment.store', $reservation) }}">
             @csrf

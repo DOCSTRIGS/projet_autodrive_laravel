@@ -36,6 +36,14 @@
         box-shadow:0 12px 30px rgba(15,23,42,0.4);
         border:1px solid #1f2937;
     }
+    /* Make native date picker icon visible on dark backgrounds (WebKit/Blink) */
+    .fx-form-card input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(1) brightness(2) contrast(1);
+    }
+    /* Fallback for other engines: increase contrast of input text and provide a white background for the indicator area */
+    .fx-form-card input[type="date"] {
+        color: #ffffff;
+    }
 </style>
 
 <div class="fx-wrapper mb-4">
@@ -62,7 +70,7 @@
             <div class="text-end">
                 <div style="font-size:0.85rem; color:#6b7280;">À partir de</div>
                 <div style="font-size:2.2rem; font-weight:800; color:#111827;">
-                    {{ $vehicle->price_per_day }} €
+                    {{ number_format(\App\Support\Currency::eurToXof($vehicle->price_per_day), 0, ',', ' ') }} XOF
                 </div>
                 <div style="font-size:0.85rem; color:#6b7280;">par jour</div>
             </div>
@@ -74,10 +82,14 @@
             <div class="col-lg-7">
                 <div class="fx-card mb-3">
                     <div class="ratio ratio-16x9" style="border-radius:12px; background:#f3f4f6;">
-                        <img src="{{ asset($vehicle->image) }}"
-                             class="w-100 h-100"
-                             style="object-fit:contain; padding:20px;"
-                             alt="{{ $vehicle->brand }} {{ $vehicle->model }}">
+                                @php
+                                   $thumb = \Illuminate\Support\Str::replaceLast('.', '_thumb.', $vehicle->image);
+                                @endphp
+                                <img src="{{ asset( file_exists(public_path($thumb)) ? $thumb : $vehicle->image ) }}"
+                                    class="w-100 h-100"
+                                    loading="lazy"
+                                    style="object-fit:contain; padding:20px;"
+                                    alt="{{ $vehicle->brand }} {{ $vehicle->model }}">
                     </div>
                 </div>
 
@@ -149,7 +161,8 @@
                                    class="form-control form-control-sm border-0"
                                    style="background:#020617; color:#e5e7eb;"
                                    placeholder="jean@email.com"
-                                   value="{{ old('email') }}"
+                                   value="{{ old('email', auth()->user()->email ?? '') }}"
+                                   @if(auth()->check()) readonly @endif
                                    required>
                         </div>
 
@@ -182,7 +195,7 @@
                             </div>
                             <div class="d-flex justify-content-between">
                                 <span>Total estimé :</span>
-                                <span id="total-price">{{ $vehicle->price_per_day }} €</span>
+                                <span id="total-price">{{ number_format(\App\Support\Currency::eurToXof($vehicle->price_per_day), 0, ',', ' ') }} XOF</span>
                             </div>
                         </div>
 
@@ -211,7 +224,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const pricePerDay = {{ $vehicle->price_per_day }};
+    const pricePerDay = {{ \App\Support\Currency::eurToXof($vehicle->price_per_day) }};
     const startInput = document.querySelector('input[name="start_date"]');
     const endInput = document.querySelector('input[name="end_date"]');
     const daysSpan = document.getElementById('days-count');
@@ -223,7 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!start || !end || end < start) {
             daysSpan.textContent = '0';
-            totalSpan.textContent = pricePerDay + ' €';
+            totalSpan.textContent = pricePerDay.toLocaleString('fr-FR') + ' XOF';
             return;
         }
 
@@ -231,11 +244,72 @@ document.addEventListener('DOMContentLoaded', function () {
         const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24)) || 1;
 
         daysSpan.textContent = days;
-        totalSpan.textContent = (days * pricePerDay) + ' €';
+        totalSpan.textContent = (days * pricePerDay).toLocaleString('fr-FR') + ' XOF';
     }
 
     startInput.addEventListener('change', updateTotal);
     endInput.addEventListener('change', updateTotal);
+
+    // AJAX submit to avoid full page reloads and speed up UX
+    const form = document.querySelector('form[action]');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const url = form.action;
+            const formData = new FormData(form);
+
+            // Retrieve CSRF token from hidden input
+            const csrf = formData.get('_token');
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf
+                },
+                body: formData
+            })
+            .then(async (res) => {
+                if (res.ok) return res.json();
+                const err = await res.json().catch(()=>({}));
+                throw err;
+            })
+            .then((data) => {
+                if (data.redirect) {
+                    window.location.href = data.redirect;
+                } else {
+                    window.location.reload();
+                }
+            })
+            .catch((err) => {
+                // show simple errors area
+                let html = '';
+                if (err && err.errors) {
+                    html = '<div class="alert alert-danger py-2 mb-3"><ul class="mb-0">';
+                    Object.values(err.errors).forEach(arr => {
+                        arr.forEach(msg => html += '<li class="small">'+msg+'</li>');
+                    });
+                    html += '</ul></div>';
+                } else if (err && err.message) {
+                    html = '<div class="alert alert-danger py-2 mb-3">'+err.message+'</div>';
+                } else {
+                    html = '<div class="alert alert-danger py-2 mb-3">Une erreur est survenue.</div>';
+                }
+
+                const existing = form.querySelector('.alert');
+                if (existing) existing.remove();
+                form.insertAdjacentHTML('afterbegin', html);
+            })
+            .finally(()=>{
+                if (submitBtn) submitBtn.disabled = false;
+            });
+        });
+    }
 });
 </script>
 

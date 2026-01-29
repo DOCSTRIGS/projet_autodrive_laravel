@@ -10,6 +10,22 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <!-- Ton CSS custom éventuel -->
+    <style>
+        /* Empêche la dropdown d'être masquée sous d'autres éléments */
+        .navbar { position: relative; z-index: 100; }
+        .dropdown-menu { z-index: 99999 !important; position: absolute !important; }
+        /* Images véhicules : dimensions uniformes */
+        .vehicle-image-wrap img,
+        .ratio img,
+        .fx-card img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            padding: 0 !important;
+            display: block !important;
+            border-radius: inherit !important;
+        }
+    </style>
 </head>
 <body style="background:#f3f4f6;">
 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom mb-4">
@@ -86,6 +102,9 @@
                 @endguest
 
                 @auth
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('reservations.my') }}">Mes réservations</a>
+                    </li>
                     <li class="nav-item">
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

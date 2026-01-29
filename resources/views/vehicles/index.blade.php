@@ -24,7 +24,7 @@
     }
 
     .navbar-brand::before {
-        content: '🚗';
+        content: '';
         margin-right: 6px;
         font-size: 1.1rem;
     }
@@ -323,15 +323,15 @@
                 </div>
 
                 <div class="col-md-2">
-                    <label class="form-label">Prix min (€)</label>
+                    <label class="form-label">Prix min (XOF)</label>
                     <input type="number" name="price_min" value="{{ request('price_min') }}"
-                           class="form-control" placeholder="Ex : 30">
+                           class="form-control" placeholder="Ex : 30000">
                 </div>
 
                 <div class="col-md-2">
-                    <label class="form-label">Prix max (€)</label>
+                    <label class="form-label">Prix max (XOF)</label>
                     <input type="number" name="price_max" value="{{ request('price_max') }}"
-                           class="form-control" placeholder="Ex : 120">
+                           class="form-control" placeholder="Ex : 120000">
                 </div>
 
                 <div class="col-md-2">
@@ -389,12 +389,16 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="vehicle-card h-100">
                         <div class="ratio ratio-4x3 vehicle-image-wrap">
-                            <a href="{{ route('vehicles.show', $vehicle) }}">
-                                <img src="{{ asset($vehicle->image) }}"
-                                     class="w-100 h-100"
-                                     style="object-fit:contain; padding:16px;"
-                                     alt="{{ $vehicle->brand }} {{ $vehicle->model }}">
-                            </a>
+                              <a href="{{ route('vehicles.show', $vehicle) }}">
+                              @php
+                                 $thumb = \Illuminate\Support\Str::replaceLast('.', '_thumb.', $vehicle->image);
+                              @endphp
+                              <img src="{{ asset( file_exists(public_path($thumb)) ? $thumb : $vehicle->image ) }}"
+                                  class="w-100 h-100"
+                                  loading="lazy"
+                                  style="object-fit:contain; padding:16px;"
+                                  alt="{{ $vehicle->brand }} {{ $vehicle->model }}">
+                           </a>
                         </div>
                         <div class="px-3 py-3 border-top" style="border-color:#e5e7eb;">
                             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -410,7 +414,7 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div>
-                                    <div class="price-main">{{ $vehicle->price_per_day }} €</div>
+                                    <div class="price-main">{{ number_format(\App\Support\Currency::eurToXof($vehicle->price_per_day), 0, ',', ' ') }} XOF</div>
                                     <div class="price-sub">par jour</div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -456,6 +460,20 @@
                     Aucun véhicule ne correspond à votre recherche pour le moment.
                 </p>
             @endforelse
+        </div>
+
+        <div class="mt-4 d-flex justify-content-center">
+            <div class="d-flex justify-content-center gap-2 align-items-center">
+                @if($vehicles->previousPageUrl())
+                    <a href="{{ $vehicles->previousPageUrl() }}" class="btn btn-outline-primary">Précédent</a>
+                @endif
+
+                <span class="small text-muted">Page {{ $vehicles->currentPage() }} / {{ $vehicles->lastPage() }}</span>
+
+                @if($vehicles->nextPageUrl())
+                    <a href="{{ $vehicles->nextPageUrl() }}" class="btn btn-primary">Suivant</a>
+                @endif
+            </div>
         </div>
     </section>
 </div>
