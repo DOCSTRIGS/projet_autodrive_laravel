@@ -26,6 +26,11 @@ class Reservation extends Model
         return $this->belongsTo(Vehicle::class);
     }
 
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function getDaysAttribute()
     {
         if (! $this->start_date || ! $this->end_date) {

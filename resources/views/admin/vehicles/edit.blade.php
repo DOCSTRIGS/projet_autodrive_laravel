@@ -1,16 +1,11 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Modifier le véhicule
-        </h2>
-    </x-slot>
+@extends('layouts.admin')
 
-    <div class="py-10">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <h1 class="mb-4 text-2xl font-bold text-gray-900">
-                    Modifier : {{ $vehicle->brand }} {{ $vehicle->model }}
-                </h1>
+@section('page-title', 'Modifier véhicule')
+@section('page-subtitle', $vehicle->brand . ' ' . $vehicle->model)
+
+@section('content')
+    <div style="background:white; padding:18px; border-radius:10px; box-shadow: 0 4px 18px rgba(2,6,23,0.06); max-width:900px;">
+        <h3 style="margin-top:0; margin-bottom:14px;">Modifier : {{ $vehicle->brand }} {{ $vehicle->model }}</h3>
 
                 @if ($errors->any())
                     <div class="mb-4 rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-800">
@@ -100,18 +95,11 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end gap-2 pt-4">
-                        <a href="{{ route('admin.vehicles.index') }}"
-                           class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-                            Annuler
-                        </a>
-                        <button type="submit"
-                                class="inline-flex items-center rounded-md bg-yellow-400 px-4 py-2 text-sm font-bold text-black shadow-sm hover:bg-yellow-500">
-                            Mettre à jour
-                        </button>
+                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                        <a href="{{ route('admin.vehicles.index') }}" style="background:#fff; border:1px solid #e6eef8; padding:10px 14px; border-radius:8px; text-decoration:none; color:#475569;">Annuler</a>
+                        <button type="submit" style="background:#f59e0b; color:#000; padding:10px 14px; border-radius:8px; border:none; font-weight:700;">Mettre à jour</button>
                     </div>
                 </form>
-            </div>
-        </div>
     </div>
-</x-app-layout>
+
+@endsection

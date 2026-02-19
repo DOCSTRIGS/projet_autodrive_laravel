@@ -14,20 +14,30 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
-                        {{ __('Accueil') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')">
-                        {{ __('Véhicules') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('reservations.my')" :active="request()->routeIs('reservations.my')">
-                        {{ __('Mes réservations') }}
-                    </x-nav-link>
-                    @auth
+                    @if(Auth::check() && Auth::user()->is_admin)
+                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
+                            {{ __('Admin') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.vehicles.index')" :active="request()->routeIs('admin.vehicles.*')">
+                            {{ __('Véhicules') }}
+                        </x-nav-link>
                         <x-nav-link :href="route('admin.reservations.index')" :active="request()->routeIs('admin.reservations.*')">
                             {{ __('Réservations') }}
                         </x-nav-link>
-                    @endauth
+                        <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
+                            {{ __('Utilisateurs') }}
+                        </x-nav-link>
+                    @else
+                        <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
+                            {{ __('Accueil') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')">
+                            {{ __('Véhicules') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('reservations.my')" :active="request()->routeIs('reservations.my')">
+                            {{ __('Mes réservations') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -94,20 +104,16 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
-                {{ __('Accueil') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')">
-                {{ __('Véhicules') }}
-            </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('reservations.my')" :active="request()->routeIs('reservations.my')">
-                    {{ __('Mes réservations') }}
-                </x-responsive-nav-link>
-            @auth
-                <x-responsive-nav-link :href="route('admin.reservations.index')" :active="request()->routeIs('admin.reservations.*')">
-                    {{ __('Réservations') }}
-                </x-responsive-nav-link>
-            @endauth
+            @if(Auth::check() && Auth::user()->is_admin)
+                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">{{ __('Admin') }}</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.vehicles.index')" :active="request()->routeIs('admin.vehicles.*')">{{ __('Véhicules') }}</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.reservations.index')" :active="request()->routeIs('admin.reservations.*')">{{ __('Réservations') }}</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">{{ __('Utilisateurs') }}</x-responsive-nav-link>
+            @else
+                <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">{{ __('Accueil') }}</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('vehicles.index')" :active="request()->routeIs('vehicles.*')">{{ __('Véhicules') }}</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('reservations.my')" :active="request()->routeIs('reservations.my')">{{ __('Mes réservations') }}</x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

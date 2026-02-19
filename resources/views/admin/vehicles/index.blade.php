@@ -1,94 +1,76 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Véhicules
-        </h2>
-    </x-slot>
+@extends('layouts.admin')
 
-    <div class="py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+@section('page-title', 'Véhicules')
+@section('page-subtitle', 'Gérer vos véhicules')
 
-                <div class="mb-4 flex items-center justify-between">
-                    <h1 class="text-2xl font-bold text-gray-900">Tous les véhicules</h1>
+@section('top-actions')
+    <a href="{{ route('admin.vehicles.create') }}" style="background:#fbbf24; padding:8px 12px; border-radius:8px; font-weight:700; color:#0f172a; text-decoration:none;">+ Nouveau véhicule</a>
+@endsection
 
-                    <a href="{{ route('admin.vehicles.create') }}"
-                       class="inline-flex items-center rounded-md bg-yellow-400 px-4 py-2 text-sm font-bold text-black shadow-sm hover:bg-yellow-500">
-                        + Nouveau véhicule
-                    </a>
-                </div>
+@section('content')
+    <div style="background:white; padding:18px; border-radius:10px; box-shadow: 0 4px 18px rgba(2,6,23,0.06);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+            <form method="GET" action="{{ route('admin.vehicles.index') }}" style="display:flex; gap:8px; align-items:center;">
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Rechercher marque ou modèle" style="padding:8px 10px; border:1px solid #e6eef8; border-radius:8px; width:300px;">
+                <select name="type" style="padding:8px 10px; border:1px solid #e6eef8; border-radius:8px;">
+                    <option value="">Tous types</option>
+                    @foreach($types as $t)
+                        <option value="{{ $t }}" {{ request('type') == $t ? 'selected' : '' }}>{{ $t }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" style="background:#1d4ed8; color:white; padding:8px 12px; border-radius:8px; border:none; font-weight:700;">Rechercher</button>
+                <a href="{{ route('admin.vehicles.export', request()->only(['q','type'])) }}" style="background:#0ea5e9; color:white; padding:8px 12px; border-radius:8px; text-decoration:none; font-weight:700; margin-left:8px;">Exporter CSV</a>
+            </form>
 
-                @if($vehicles->isEmpty())
-                    <p class="text-gray-500">Aucun véhicule pour le moment.</p>
-                @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 text-sm">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">#</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Marque / Modèle</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Type</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Prix/jour</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Transmission</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Dispo</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200">
-                                @foreach($vehicles as $v)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-4 py-2 text-gray-700">{{ $v->id }}</td>
-                                        <td class="px-4 py-2">
-                                            <div class="font-medium text-gray-900">
-                                                {{ $v->brand }} {{ $v->model }}
-                                            </div>
-                                        </td>
-                                        <td class="px-4 py-2 text-gray-700">
-                                            {{ $v->type }}
-                                        </td>
-                                        <td class="px-4 py-2 text-gray-700">
-                                            {{ $v->price_per_day }} €
-                                        </td>
-                                        <td class="px-4 py-2 text-gray-700">
-                                            {{ $v->transmission }}
-                                        </td>
-                                        <td class="px-4 py-2">
-                                            @if($v->available)
-                                                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-                                                    Oui
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
-                                                    Non
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-2">
-                                            <div class="flex gap-2">
-                                                <a href="{{ route('admin.vehicles.edit', $v) }}"
-                                                   class="inline-flex items-center rounded-md bg-yellow-400 px-3 py-1 text-xs font-bold text-black shadow-sm hover:bg-yellow-500">
-                                                    Éditer
-                                                </a>
-
-                                                <form method="POST" action="{{ route('admin.vehicles.destroy', $v) }}"
-                                                      onsubmit="return confirm('Supprimer ce véhicule ?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                            class="inline-flex items-center rounded-md bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-red-700">
-                                                        Supprimer
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-
+            <div style="margin-left:auto;">
+                <!-- additional quick actions could go here -->
             </div>
         </div>
+
+        @if($vehicles->isEmpty())
+            <p class="text-gray-500">Aucun véhicule pour le moment.</p>
+        @else
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+                    <thead style="background:#f8fafc; color:#475569; text-align:left;">
+                        <tr>
+                            <th style="padding:12px;">#</th>
+                            <th style="padding:12px;">Marque / Modèle</th>
+                            <th style="padding:12px;">Type</th>
+                            <th style="padding:12px;">Prix/jour</th>
+                            <th style="padding:12px;">Transmission</th>
+                            <th style="padding:12px;">Dispo</th>
+                            <th style="padding:12px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($vehicles as $v)
+                            <tr style="border-top:1px solid #eef2f7;">
+                                <td style="padding:12px;">{{ $v->id }}</td>
+                                <td style="padding:12px;">{{ $v->brand }} {{ $v->model }}</td>
+                                <td style="padding:12px;">{{ $v->type }}</td>
+                                <td style="padding:12px;">{{ $v->price_per_day }} €</td>
+                                <td style="padding:12px;">{{ $v->transmission }}</td>
+                                <td style="padding:12px;">
+                                    @if($v->available)
+                                        <span style="background:#d1fae5; color:#047857; padding:4px 10px; border-radius:999px; font-weight:600;">Oui</span>
+                                    @else
+                                        <span style="background:#fee2e2; color:#991b1b; padding:4px 10px; border-radius:999px; font-weight:600;">Non</span>
+                                    @endif
+                                </td>
+                                <td style="padding:12px;">
+                                    <a href="{{ route('admin.vehicles.edit', $v) }}" style="background:#f59e0b; color:#000; padding:8px 10px; border-radius:8px; text-decoration:none; font-weight:700; margin-right:8px;">Éditer</a>
+                                    <form method="POST" action="{{ route('admin.vehicles.destroy', $v) }}" style="display:inline;" onsubmit="return confirm('Supprimer ce véhicule ?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" style="background:#ef4444; color:#fff; padding:8px 10px; border-radius:8px; border:none; font-weight:700;">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
     </div>
-</x-app-layout>
+
+@endsection

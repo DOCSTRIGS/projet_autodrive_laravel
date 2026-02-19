@@ -1,100 +1,64 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Réservations
-        </h2>
-    </x-slot>
+@extends('layouts.admin')
 
-    <div class="py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+@section('page-title', 'Réservations')
+@section('page-subtitle', 'Gérer les réservations')
 
-                <h1 class="mb-4 text-2xl font-bold text-gray-900">Toutes les réservations</h1>
+@section('content')
+    <div style="background:white; padding:18px; border-radius:10px; box-shadow: 0 4px 18px rgba(2,6,23,0.06);">
+        <h3 style="margin-top:0; margin-bottom:12px;">Toutes les réservations</h3>
 
-                @if(session('success'))
-                    <div class="mb-4 rounded-md bg-green-50 border border-green-200 px-4 py-2 text-sm text-green-800">
-                        {{ session('success') }}
-                    </div>
-                @endif
+        @if(session('success'))
+            <div style="margin-bottom:12px; padding:10px; background:#ecfdf5; border:1px solid #bbf7d0; color:#065f46; border-radius:8px;">{{ session('success') }}</div>
+        @endif
 
-                @if($reservations->isEmpty())
-                    <p class="text-gray-500">Aucune réservation pour le moment.</p>
-                @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 text-sm">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">#</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Véhicule</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Client</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Email</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Dates</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Statut</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-gray-600">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200">
-                                @foreach($reservations as $r)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-4 py-2 text-gray-700">{{ $r->id }}</td>
-                                        <td class="px-4 py-2">
-                                            <div class="font-medium text-gray-900">
-                                                {{ $r->vehicle->brand }} {{ $r->vehicle->model }}
-                                            </div>
-                                            <div class="text-xs text-gray-500">
-                                                ID véhicule : {{ $r->vehicle_id }}
-                                            </div>
-                                        </td>
-                                        <td class="px-4 py-2 text-gray-700">{{ $r->full_name }}</td>
-                                        <td class="px-4 py-2 text-gray-700">{{ $r->email }}</td>
-                                        <td class="px-4 py-2 text-gray-700">
-                                            {{ $r->start_date }} → {{ $r->end_date }}
-                                        </td>
-                                        <td class="px-4 py-2">
-                                            @if($r->status === 'pending')
-                                                <span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
-                                                    En attente
-                                                </span>
-                                            @elseif($r->status === 'confirmed')
-                                                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-                                                    Confirmée
-                                                </span>
-                                            @elseif($r->status === 'cancelled')
-                                                <span class="inline-flex items-center rounded-full bg-gray-200 px-2.5 py-0.5 text-xs font-medium text-gray-700">
-                                                    Annulée
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">
-                                                    {{ $r->status }}
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-2">
-                                            <form method="POST" action="{{ route('admin.reservations.update', $r) }}" class="flex gap-2">
-                                                @csrf
-                                                @method('PATCH')
-
-                                                {{-- Bouton CONFIRMER : vert bien visible --}}
-                                                <button name="action" value="confirmed"
-                                                    class="inline-flex items-center rounded-md bg-lime-400 px-4 py-1.5 text-sm font-bold text-black shadow-sm hover:bg-lime-500 border border-lime-500">
-                                                    Confirmer
-                                                </button>
-
-                                                {{-- Bouton ANNULER : rouge --}}
-                                                <button name="action" value="cancelled"
-                                                    class="inline-flex items-center rounded-md bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-red-700">
-                                                    Annuler
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-
+        @if($reservations->isEmpty())
+            <p class="text-gray-500">Aucune réservation pour le moment.</p>
+        @else
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+                    <thead style="background:#f8fafc; color:#475569; text-align:left;">
+                        <tr>
+                            <th style="padding:12px;">#</th>
+                            <th style="padding:12px;">Véhicule</th>
+                            <th style="padding:12px;">Client</th>
+                            <th style="padding:12px;">Email</th>
+                            <th style="padding:12px;">Dates</th>
+                            <th style="padding:12px;">Statut</th>
+                            <th style="padding:12px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($reservations as $r)
+                            <tr style="border-top:1px solid #eef2f7;">
+                                <td style="padding:12px;">{{ $r->id }}</td>
+                                <td style="padding:12px;"><strong>{{ $r->vehicle->brand }} {{ $r->vehicle->model }}</strong><div style="color:#94a3b8; font-size:0.85rem;">ID: {{ $r->vehicle_id }}</div></td>
+                                <td style="padding:12px;">{{ $r->full_name }}</td>
+                                <td style="padding:12px;">{{ $r->email }}</td>
+                                <td style="padding:12px;">{{ $r->start_date }} → {{ $r->end_date }}</td>
+                                <td style="padding:12px;">
+                                    @if($r->status === 'pending')
+                                        <span style="background:#fef3c7; color:#92400e; padding:4px 10px; border-radius:999px; font-weight:600;">En attente</span>
+                                    @elseif($r->status === 'confirmed')
+                                        <span style="background:#d1fae5; color:#047857; padding:4px 10px; border-radius:999px; font-weight:600;">Confirmée</span>
+                                    @elseif($r->status === 'cancelled')
+                                        <span style="background:#e6e6e6; color:#374151; padding:4px 10px; border-radius:999px; font-weight:600;">Annulée</span>
+                                    @else
+                                        <span style="background:#eef2ff; color:#3730a3; padding:4px 10px; border-radius:999px; font-weight:600;">{{ $r->status }}</span>
+                                    @endif
+                                </td>
+                                <td style="padding:12px;">
+                                    <form method="POST" action="{{ route('admin.reservations.update', $r) }}" style="display:flex; gap:8px;">
+                                        @csrf @method('PATCH')
+                                        <button name="action" value="confirmed" style="background:#10b981; color:#fff; padding:8px 12px; border-radius:8px; border:none; font-weight:700;">Confirmer</button>
+                                        <button name="action" value="cancelled" style="background:#ef4444; color:#fff; padding:8px 12px; border-radius:8px; border:none; font-weight:700;">Annuler</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-        </div>
+        @endif
     </div>
-</x-app-layout>
+
+@endsection

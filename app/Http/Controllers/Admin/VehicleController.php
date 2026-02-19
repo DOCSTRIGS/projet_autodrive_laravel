@@ -12,9 +12,23 @@ class VehicleController extends Controller
      */
     public function index()
     {
-        $vehicles = \App\Models\Vehicle::orderBy('created_at', 'desc')->get();
+        $query = \App\Models\Vehicle::query();
 
-        return view('admin.vehicles.index', compact('vehicles'));
+        if ($q = request('q')) {
+            $query->where(function($w) use ($q) {
+                $w->where('brand', 'like', "%{$q}%")->orWhere('model', 'like', "%{$q}%");
+            });
+        }
+
+        if ($type = request('type')) {
+            $query->where('type', $type);
+        }
+
+        $vehicles = $query->orderBy('created_at', 'desc')->get();
+
+        $types = \App\Models\Vehicle::select('type')->distinct()->pluck('type')->filter()->values();
+
+        return view('admin.vehicles.index', compact('vehicles', 'types'));
     }
 
     /**

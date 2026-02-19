@@ -60,7 +60,7 @@ class VehicleController extends Controller
         $types = ['Luxe', 'Economique', 'SUV', 'Utilitaire'];
 
         // Paginate by type to avoid heavy full result sets
-        $vehicles = Vehicle::where('type', $type)->orderBy('created_at', 'desc')->paginate(12);
+        $vehicles = Vehicle::where('type', $type)->orderBy('created_at', 'desc')->paginate(12)->withQueryString();
 
         $favoriteIds = [];
         if (Auth::check()) {
@@ -70,7 +70,7 @@ class VehicleController extends Controller
                 ->toArray();
         }
 
-        return view('vehicles.index', compact('vehicles', 'types', 'type', 'favoriteIds'));
+        return view('vehicles.index', compact('vehicles', 'types', 'favoriteIds'));
     }
 
     public function show(Vehicle $vehicle)

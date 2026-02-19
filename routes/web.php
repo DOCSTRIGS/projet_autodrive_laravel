@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Page d'accueil : liste des véhicules
-Route::get('/', [VehicleController::class, 'index'])->name('home');
+// Page d'accueil : landing page 'welcome'
+Route::view('/', 'welcome')->name('home');
 
 // Liste complète de tous les véhicules
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
@@ -43,7 +43,7 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Routes profile de Breeze
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent_admin'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -64,10 +64,59 @@ Route::middleware(['auth', 'is_admin'])->group(function () {
 
     Route::get('/admin/users', [UserController::class, 'index'])
         ->name('admin.users.index');
+
+    // Export CSV endpoints for admin
+    Route::get('/admin/vehicles-export', function () {
+        if (! auth()->check() || ! auth()->user()->is_admin) abort(403);
+        $filename = 'vehicles_export_'.date('Ymd_His').'.csv';
+        $vehicles = \App\Models\Vehicle::query()
+            ->when(request('q'), fn($q) => $q->where('brand', 'like', '%'.request('q').'%')->orWhere('model', 'like', '%'.request('q').'%'))
+            ->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ];
+
+        $callback = function () use ($vehicles) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['id','brand','model','type','price_per_day','transmission','available']);
+            foreach ($vehicles as $v) {
+                fputcsv($handle, [$v->id, $v->brand, $v->model, $v->type, $v->price_per_day, $v->transmission, $v->available]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    })->name('admin.vehicles.export');
+
+    Route::get('/admin/reservations-export', function () {
+        if (! auth()->check() || ! auth()->user()->is_admin) abort(403);
+        $filename = 'reservations_export_'.date('Ymd_His').'.csv';
+        $reservations = \App\Models\Reservation::with('vehicle')
+            ->when(request('q'), fn($q) => $q->where('full_name', 'like', '%'.request('q').'%')->orWhere('email', 'like', '%'.request('q').'%'))
+            ->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ];
+
+        $callback = function () use ($reservations) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['id','vehicle','client','email','start_date','end_date','status']);
+            foreach ($reservations as $r) {
+                fputcsv($handle, [$r->id, $r->vehicle->brand.' '.$r->vehicle->model, $r->full_name, $r->email, $r->start_date, $r->end_date, $r->status]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    })->name('admin.reservations.export');
 });
 
 // Favoris (réservé aux utilisateurs connectés)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent_admin'])->group(function () {
     Route::post('/vehicles/{vehicle}/favorite', [FavoriteController::class, 'toggle'])
         ->name('vehicles.favorite');
 });
@@ -82,7 +131,7 @@ Route::post('/contact', [ContactController::class, 'send'])->name('contact.send'
 
 Route::view('/faq', 'pages.faq')->name('faq');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent_admin'])->group(function () {
     // Dashboard personnel des réservations pour le client connecté
     Route::get('/mes-reservations', [ReservationController::class, 'myReservations'])
         ->name('reservations.my');
